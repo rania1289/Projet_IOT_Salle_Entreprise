@@ -1,0 +1,22 @@
+{
+  "name": "LD2410C 24GHz Radar",
+  "author": "Custom",
+  "pins": [
+    "VCC",
+    "GND",
+    "OUT",
+    "TX",
+    "RX"
+  ],
+  "controls": [
+    {
+      "id": "presence",
+      "label": "Presence (0 = Non, 1 = Oui)",
+      "type": "range",
+      "min": 0,
+      "max": 1,
+      "step": 1
+    }
+  ]
+}
+

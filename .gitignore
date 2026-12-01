@@ -1,0 +1,5 @@
+# Fichier secret ESP32
+/firmware/secrets.h
+
+# Cache temporaire Firebase
+/dashboard-energie/.firebase/

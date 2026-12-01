@@ -1,0 +1,245 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PFM IoT - Supervision Énergétique</title>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- CONNEXION -->
+<div class="login" id="login" style="display:none">
+  <div class="login-box card">
+    <h2>🔒 Connexion</h2>
+    <input id="loginEmail" type="email" placeholder="E-mail">
+    <input id="loginMdp" type="password" placeholder="Mot de passe">
+    <button class="btn-clim" onclick="seConnecter()">Se connecter</button>
+    <div id="loginErreur"></div>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- ================= COLONNE GAUCHE ================= -->
+  <div class="colG">
+
+    <!-- PHOTO DE LA SALLE -->
+    <div class="banner">
+      <img src="salle_entreprise.png" alt="Salle de travail de l'entreprise">
+    </div>
+
+    <!-- INFORMATIONS DE LA SALLE -->
+    <div class="card side">
+      <h1 id="nomSalle">Salle Entreprise</h1>
+      <div class="code">PFM IoT · ESP32</div>
+
+      <div class="status">
+        <span class="dot" id="dot"></span>
+        <span id="statut">Connexion à Firebase...</span>
+        <button class="mini" id="btnDeco" style="display:none" onclick="seDeconnecter()">Déconnexion</button>
+      </div>
+
+      <div class="tile green">
+        <div class="top">
+          <div class="icon">🌡️</div>
+          <div class="num"><span id="temp">--</span> <small>°C</small></div>
+        </div>
+        <div class="label">Température</div>
+      </div>
+
+      <div class="tile green">
+        <div class="top">
+          <div class="icon">💧</div>
+          <div class="num"><span id="hum">--</span> <small>%</small></div>
+        </div>
+        <div class="label">Humidité</div>
+      </div>
+
+      <div class="tile grey" id="tilePresence">
+        <div class="top">
+          <div class="icon">🧍</div>
+          <div class="num" style="font-size:24px"><span id="presence">--</span></div>
+        </div>
+        <div class="label">Présence</div>
+      </div>
+
+      <div class="tile red" style="margin-bottom:0">
+        <div class="top">
+          <div class="icon">🔔</div>
+          <div class="num" id="nbAlertes">0</div>
+        </div>
+        <div class="label">Alertes déclenchées</div>
+      </div>
+    </div>
+
+    <!-- JOURNAL DES ALERTES -->
+    <div class="card journal">
+      <div class="journal-titre">🔔 Journal des alertes</div>
+      <div id="listeAlertes">
+        <div class="alerte-vide">En attente des données...</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ================= COLONNE DROITE ================= -->
+  <div>
+
+    <div class="kpis">
+      <div class="card kpi">
+        <div class="title">Énergie consommée - mois en cours</div>
+        <div class="big">
+          <div class="v" id="energie">--</div>
+          <div class="u">Wh</div>
+        </div>
+      </div>
+
+      <div class="card kpi">
+        <div class="title">Montant estimé - mois en cours</div>
+        <div class="big">
+          <div class="v" id="cout">--</div>
+          <div class="u">DH</div>
+        </div>
+        <div class="sub">
+          Tarif : <span id="tarif">--</span> DH/kWh<br>
+          <span id="profilTarif"></span>
+        </div>
+      </div>
+
+      <div class="card kpi">
+        <div class="title">Puissance instantanée</div>
+        <div class="big">
+          <div class="v" id="puissance">--</div>
+          <div class="u">W</div>
+        </div>
+        <div class="sub">
+          Clim <span id="pClim">0</span> W ·
+          Lampe <span id="pLampe">0</span> W ·
+          PC <span id="pOrdi">0</span> W
+        </div>
+      </div>
+    </div>
+
+    <!-- EQUIPEMENTS -->
+    <div class="card equip">
+      <div class="title">Équipements de la salle</div>
+
+      <div class="equip-grid">
+
+        <div class="eq" id="eqLampe">
+          <div class="eq-head">
+            <span class="eq-icon">💡</span>
+            <div>
+              <div class="eq-name">Lampe de la salle</div>
+              <div class="eq-sub">Allumée si présence et obscurité</div>
+            </div>
+          </div>
+          <span class="eq-badge off" id="eqLampeEtat">--</span>
+          <div class="eq-power"><span id="eqLampeP">0</span> <small>W</small></div>
+          <div class="eq-month">Ce mois : <span id="eqLampeE">--</span></div>
+        </div>
+
+        <div class="eq" id="eqClim">
+          <div class="eq-head">
+            <span class="eq-icon">❄️</span>
+            <div>
+              <div class="eq-name">Climatiseur</div>
+              <div class="eq-sub">Régulé entre 25 et 26 °C</div>
+            </div>
+          </div>
+          <span class="eq-badge off" id="eqClimEtat">--</span>
+          <div class="eq-power"><span id="eqClimP">0</span> <small>W</small></div>
+          <div class="eq-month">Ce mois : <span id="eqClimE">--</span></div>
+        </div>
+
+        <div class="eq" id="eqOrdi">
+          <div class="eq-head">
+            <span class="eq-icon">💻</span>
+            <div>
+              <div class="eq-name">Ordinateur de l'employé</div>
+              <div class="eq-sub">Puissance simulée · alerte hors horaires</div>
+            </div>
+          </div>
+          <span class="eq-badge off" id="eqOrdiEtat">--</span>
+          <div class="eq-power"><span id="eqOrdiP">0</span> <small>W</small></div>
+          <div class="eq-month">Ce mois : <span id="eqOrdiE">--</span></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- GRAPHIQUE -->
+    <div class="card chart-card">
+
+      <div class="chart-head">
+        <div class="title" id="titreGraph">Répartition du montant estimé (DH) par mois</div>
+
+        <div class="controls">
+          <div class="toggle">
+            <button id="mDH" class="actif" onclick="changerMode('dh')">DH</button>
+            <button id="mKWH" onclick="changerMode('kwh')">Wh</button>
+          </div>
+
+          <div class="toggle">
+            <button id="bDemo" onclick="basculerDemo()">Masquer la démo</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="plot" id="plot">
+        <div id="gridZone"></div>
+        <div class="bars" id="bars"></div>
+        <div class="empty" id="empty">
+          Aucun historique pour le moment. L'ESP32 envoie les données du mois en cours toutes les 15 secondes.
+        </div>
+        <div class="tooltip" id="tooltip"></div>
+      </div>
+
+      <div class="xlabels" id="xlabels"></div>
+
+      <div class="legend">
+        <span><i style="background:var(--yellow)"></i>Climatisation</span>
+        <span><i style="background:var(--orange)"></i>Éclairage</span>
+        <span><i style="background:var(--pink)"></i>Ordinateur</span>
+      </div>
+
+      <div id="noteDemo" style="display:none; text-align:center; font-size:12px; color:var(--muted); margin-top:6px;">
+        Barres en transparence : <strong>données de démonstration</strong> (simulées, pour montrer l'affichage de l'historique)
+      </div>
+
+      <div class="info">
+        <span>État : <span id="etat" class="badge ok">Normal</span></span>
+        <span>Clim : <strong id="climEtat">--</strong></span>
+        <span>Lampe : <strong id="lampeEtat">--</strong></span>
+        <span>Ordinateur : <strong id="ordiEtat">--</strong></span>
+        <span>Dernière mise à jour : <strong id="maj">--</strong></span>
+
+        <span class="controls" style="margin-left:auto">
+          <button class="btn-clim" id="btnClim" onclick="toggleClim()">❄️ Climatisation</button>
+        </span>
+      </div>
+
+      <div id="messageCommande" role="status" aria-live="polite"></div>
+
+      <div class="demo" id="blocDemo">
+        <span>Pour tester le graphique avec plusieurs mois :</span>
+        <button onclick="chargerDemo()">Ajouter des mois de démo</button>
+        <button onclick="supprimerDemo()">Supprimer les mois de démo</button>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

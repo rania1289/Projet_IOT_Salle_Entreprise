@@ -1,0 +1,4 @@
+#pragma once
+const char* FIREBASE_API_KEY      = "TON_CLE_API_FIREBASE";
+const char* FIREBASE_EMAIL        = "TON_EMAIL_FIREBASE";
+const char* FIREBASE_MOT_DE_PASSE = "TON_MOT_DE_PASSE_FIREBASE";
