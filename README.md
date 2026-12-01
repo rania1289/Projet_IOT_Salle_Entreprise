@@ -62,23 +62,29 @@ Aucun identifiant ni mot de passe n'est publié dans ce dépôt GitHub.
 
 
 ## 8- Structure du projet
-Projet_IOT_Salle_Entreprise/ : dashboard-energie/ : public/     :  index.html
-                                                                :  style.css
-                                                                :  script.js
-                                                                :   salle_entreprise.png
-                                                  : firebase.json
-                                                  : .firebaserc
-                                                  :  README.md
-                                                    
-                             : firmware/   :        sketch.ino
-                                           :        secrets.exemple.h
-                                           :        diagram.json
-                                           :        libraries.txt
-                                           :        autres fichiers de simulation
-                             : .gitignore
-                             : README.md
 
-Remarque : le fichier secrets.h contient les informations confidentielles et n'est pas destiné à être publié sur GitHub.
+```text
+Projet_IOT_Salle_Entreprise/
+├── dashboard-energie/
+│   ├── public/
+│   │   ├── index.html
+│   │   ├── style.css
+│   │   ├── script.js
+│   │   └── salle_entreprise.png
+│   ├── firebase.json
+│   ├── .firebaserc
+│   └── README.md
+├── firmware/
+│   ├── sketch.ino
+│   ├── secrets.exemple.h
+│   ├── diagram.json
+│   ├── libraries.txt
+│   └── autres fichiers de simulation
+├── .gitignore
+└── README.md
+```
+
+> **Remarque :** Le fichier `secrets.exemple.h` est fourni comme modèle pour faciliter la configuration du projet.
 
 # 9- Installation et utilisation
 - Étape 1 : Simulation électronique
