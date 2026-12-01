@@ -45,7 +45,7 @@ Le système repose sur une architecture IoT organisée en quatre couches :
 - Affichage des données sur un tableau de bord web.
 - Gestion des alertes de consommation.
 
-## 6-cAccès à la simulation ESP32
+## 6-Accès à la simulation ESP32
 
 La simulation électronique du projet est réalisée sur Wokwi.
 
@@ -62,27 +62,21 @@ Aucun identifiant ni mot de passe n'est publié dans ce dépôt GitHub.
 
 
 ## 8- Structure du projet
-Projet_IOT_Salle_Entreprise/
-│
-├── dashboard-energie/
-│   ├── public/
-│   │   ├── index.html
-│   │   ├── style.css
-│   │   ├── script.js
-│   │   └── salle_entreprise.png
-│   ├── firebase.json
-│   ├── .firebaserc
-│   └── README.md
-│
-├── firmware/
-│   ├── sketch.ino
-│   ├── secrets.h
-│   ├── diagram.json
-│   ├── libraries.txt
-│   └── autres fichiers de simulation
-│
-├── .gitignore
-└── README.md
+Projet_IOT_Salle_Entreprise/ : dashboard-energie/ : public/     :  index.html
+                                                                :  style.css
+                                                                :  script.js
+                                                                :   salle_entreprise.png
+                                                  : firebase.json
+                                                  : .firebaserc
+                                                  :  README.md
+                                                    
+                             : firmware/   :        sketch.ino
+                                           :        secrets.exemple.h
+                                           :        diagram.json
+                                           :        libraries.txt
+                                           :        autres fichiers de simulation
+                             : .gitignore
+                             : README.md
 
 Remarque : le fichier secrets.h contient les informations confidentielles et n'est pas destiné à être publié sur GitHub.
 
